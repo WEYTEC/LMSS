@@ -140,8 +140,14 @@ void display::add_monitor(int mon, int x, int y, int w, int h, Window root) {
 }
 
 void display::set_mouse_pos(mouse_pos_t const & mp) {
-    if (last_pos && get_mon_for_pos(*last_pos) == monitors[mp.screen]
-        && mp.border <= border_t::RIGHT && !hidden) {
+    if (mp.screen >= monitors.size()) {
+        log.warn("ignoring position for screen index " + std::to_string(mp.screen)
+            + " (monitor count: " + std::to_string(monitors.size()) + ")");
+        return;
+    }
+
+    if (!hidden && mp.border <= border_t::RIGHT && last_pos
+        && get_mon_for_pos(*last_pos) == monitors[mp.screen]) {
         return;
     }
 
@@ -175,7 +181,7 @@ void display::set_mouse_pos(mouse_pos_t const & mp) {
             // we position the pointer in the left bottom border, there is still 1 pixel visible
             // maybe we could really hide it by overriding the cursor bitmap
             x = monitors[mp.screen].x;
-            y = monitors[mp.screen].y + height;
+            y = monitors[mp.screen].y + monitors[mp.screen].h - 1;
             hidden = true;
             break;
         default:
