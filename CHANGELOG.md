@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+- usb: allow the next border report after 200 ms if no position command arrives
 
 ## [4.3.2] - 2026-07-08
 - don't reposition pointer when set to the screen we're already on
