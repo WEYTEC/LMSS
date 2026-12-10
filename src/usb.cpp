@@ -14,6 +14,7 @@
 
 static const char USB_PATH[] = "/dev/bus/usb";
 static const unsigned int TRANSFER_TIMEOUT = 50;
+static constexpr auto BORDER_REPLY_TIMEOUT = std::chrono::milliseconds(200);
 
 usb_dev::usb_dev(logger & log, context & ctx)
     : log(log)
@@ -140,7 +141,7 @@ bool usb_dev::reap() {
         log.debug(ss.str());
 
         if (buf[0] == 0x05 && buf[1] == 0x00) {
-            last_sent_pos.reset();
+            last_border_sent_at.reset();
             ctx.set_mouse_pos({
                 .screen = buf[2],
                 .border = buf[3],
@@ -183,12 +184,14 @@ void usb_dev::read_mouse_pos() {
 }
 
 void usb_dev::send_mouse_pos(mouse_pos_t const & mp) {
-    if (last_sent_pos.has_value()) {
-        log.debug("skipping border since we're still waiting for the position cmd of the last border");
-        return;
+    auto now = std::chrono::steady_clock::now();
+    if (last_border_sent_at) {
+        if (now - *last_border_sent_at < BORDER_REPLY_TIMEOUT) {
+            log.debug("skipping border since we're still waiting for the position cmd of the last border");
+            return;
+        }
+        log.debug("border reply timed out");
     }
-
-    last_sent_pos = mp;
 
     std::array<uint8_t, 64> buf {};
     buf[0] = 0x05;
@@ -210,6 +213,7 @@ void usb_dev::send_mouse_pos(mouse_pos_t const & mp) {
     }
 
     done();
+    last_border_sent_at = now;
 }
 
 void usb_dev::done() {
