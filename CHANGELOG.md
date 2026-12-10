@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+- display: ignore position commands with an out-of-range screen index
+- display: hide the pointer on the last pixel row of the target monitor instead of the screen height
 
 ## [4.3.2] - 2026-07-08
 - don't reposition pointer when set to the screen we're already on
